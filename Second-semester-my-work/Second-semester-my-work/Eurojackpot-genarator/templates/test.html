@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Eurojackpot Test</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/test.css') }}">
+</head>
+<body>
+  <h1>Eurojackpot Test Page</h1>
+  <form id="frm">
+    <label>N: <input name="n" value="1" type="number" min="1"></label>
+    <label>Favorites (comma): <input name="favorites" placeholder="e.g. 7,13"></label>
+    <label>Birthday: <input name="bday" placeholder="DD-MM-YYYY"></label>
+    <label>Lucky: <input name="lucky" placeholder="e.g. 7"></label>
+    <button type="submit">Generate</button>
+  </form>
+  <h2>Result</h2>
+  <pre id="out"></pre>
+  <script>
+  document.getElementById('frm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const payload = { n: parseInt(f.get('n')||1), prefs: {}, seed: {} };
+    const fav = f.get('favorites');
+    if(fav) payload.prefs.favorites = fav.split(',').map(s=>parseInt(s.trim())).filter(Boolean);
+    const b = f.get('bday'); if(b) payload.seed.bday = b;
+    const l = f.get('lucky'); if(l) payload.seed.lucky = l;
+    try {
+      const res = await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+      const json = await res.json();
+      document.getElementById('out').textContent = JSON.stringify(json,null,2);
+    } catch(err) {
+      document.getElementById('out').textContent = String(err);
+    }
+  });
+  </script>
+</body>
+</html>
